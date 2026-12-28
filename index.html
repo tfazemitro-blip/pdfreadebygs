@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <title>Firma PDF</title>
 <meta name="claude:search" content="Editor PDF facile con pulsanti grandi: firmi, scrivi testo, metti data e crocette, ruoti o togli pagine e salvi il documento. Adatto anche a persone anziane, usabile da telefono.">
+<meta name="description" content="Apri, compila e firma documenti PDF dal telefono o dal computer. I documenti restano sul tuo dispositivo.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Caveat:wght@600&family=Aref+Ruqaa&family=Gveret+Levin&family=Ma+Shan+Zheng&family=Yuji+Syuku&family=Nanum+Pen+Script&family=Tillana&family=Galada&family=Charm&family=Mynerve&family=Noto+Sans+Tifinagh&family=Noto+Nastaliq+Urdu&display=swap">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b5c46">
 <style>
 :root{--bg:#eef1f4;--card:#fff;--ink:#10202f;--act:#0b5c46;--on:#fff;--line:#8b9aaa;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101820;--card:#1d2935;--ink:#f2f6fa;--act:#72d9b4;--on:#07251b;--line:#6d7f92;color-scheme:dark}}
@@ -51,9 +54,8 @@ body:has(#doc[hidden]) header #save,body:has(#doc[hidden]) header #undo{display:
 #bTools::before{content:"";display:block;width:28px;height:28px;margin:0 auto 2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2012h.1M12%2012h.1M20%2012h.1%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2012h.1M12%2012h.1M20%2012h.1%27/%3E%3C/svg%3E") center/contain no-repeat}
 #wrap.night canvas{filter:invert(.92) hue-rotate(180deg)}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="vendor/pdfjs-3.11.174/pdf.min.js"></script>
+<script src="vendor/pdf-lib-1.17.1/pdf-lib.min.js"></script>
 </head>
 <body>
 <main>
@@ -91,15 +93,16 @@ body:has(#doc[hidden]) header #save,body:has(#doc[hidden]) header #undo{display:
 </main>
 <script>
 const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t;
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs-3.11.174/pdf.worker.min.js';
 let bytes,pdf,pages=[],n=0,sel=null,hist=[],zoom=1,job=0,ink=false,down=false,typed=false,used=false,name;
-let saved=0;
+let saved;
+const unsaved=()=>hist.at(-1)!==saved;
 const copy=()=>pages.map(p=>({...p,items:p.items.map(i=>({...i}))}));
 const keep=()=>hist.push(copy());
 
-$('open').onchange=async e=>{const f=e.target.files[0];if(!f)return;say('Sto aprendo il documento…');
+$('open').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(unsaved()&&!confirm('Il documento aperto non è stato salvato. Se continui perdi le modifiche. Vuoi continuare?')){e.target.value='';return say('Il tuo documento è ancora aperto. Premi "Salva" per non perdere le modifiche.')}say('Sto aprendo il documento…');
 try{const b=new Uint8Array(await f.arrayBuffer()),d=await pdfjsLib.getDocument({data:b.slice(),isEvalSupported:false}).promise;
-await PDFLib.PDFDocument.load(b);bytes=b;pdf=d;saved=0;$('share').hidden=true;$('ans').textContent=$('q').value='';window.speechSynthesis?.cancel();pages=Array.from({length:d.numPages},(_,i)=>({i,turn:0,items:[]}));n=0;hist=[];zoom=1;sel=null;setLock(false);$('zi').disabled=$('zo').disabled=false;
+await PDFLib.PDFDocument.load(b);bytes=b;pdf=d;saved=undefined;$('share').hidden=true;$('ans').textContent=$('q').value='';window.speechSynthesis?.cancel();pages=Array.from({length:d.numPages},(_,i)=>({i,turn:0,items:[]}));n=0;hist=[];zoom=1;sel=null;setLock(false);$('zi').disabled=$('zo').disabled=false;
 name=f.name.replace(/\.pdf$/i,'')+'-firmato.pdf';$('doc').hidden=false;$('wrap').style.width='100%';await show();say('Documento aperto. Scegli cosa fare.')}
 catch{say('Non riesco ad aprire questo file. Serve un PDF intero e senza password o protezioni.')}e.target.value=''};
 
@@ -193,7 +196,7 @@ for(const s of p.items){const w=s.w*v.width,h=w*s.r,[x,y]=v.convertToPdfPoint(s.
 pg.drawImage(await doc.embedPng(s.src),{x,y,width:w,height:h,rotate:PDFLib.degrees(v.rotation)})}}
 const kept=new Set(pages.map(p=>p.i));for(let i=all.length-1;i>=0;i--)if(!kept.has(i))doc.removePage(i);
 const data=new Blob([await doc.save()],{type:'application/pdf'});
-say(await file_(data));saved=hist.length}
+say(await file_(data));saved=hist.at(-1)}
 catch{say('Non è stato salvato. Premi di nuovo "Salva documento".')}
 $('save').disabled=false};
 
@@ -211,7 +214,7 @@ if(window.top===window&&navigator.canShare&&navigator.canShare({files:[file]})){
 if(dir){try{let h=dir;for(const part of [String(d.getFullYear()),two(d.getMonth()+1),place].filter(Boolean))h=await h.getDirectoryHandle(part,{create:true});
 const w=await(await h.getFileHandle(full,{create:true})).createWritable();await w.write(data);await w.close();return 'Salvato nella cartella '+dir.name+', in ordine per data: '+full}catch{}}
 await save1(full,data);return (dir?'Cartella non accessibile, scaricato normalmente: ':'Finito! Il documento si chiama ')+full}
-window.onbeforeunload=e=>{if(hist.length!==saved)e.preventDefault()};
+window.onbeforeunload=e=>{if(unsaved())e.preventDefault()};
 function trim(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=0,b=0;
 for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>20){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
 const o=document.createElement('canvas');o.width=r-l+9;o.height=b-t+9;o.getContext('2d').drawImage(c,l-4,t-4,o.width,o.height,0,0,o.width,o.height);return o}
@@ -257,7 +260,7 @@ all.onclick=()=>{if(!sel)return;keep();pages.forEach((p,i)=>{if(i!==n)p.items.pu
 document.addEventListener('keydown',e=>{if(!sel||e.target.closest?.('input,select,textarea')||document.querySelector('dialog[open]'))return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
 if(d){e.preventDefault();keep();sel.x=Math.max(0,Math.min(1-sel.w,sel.x+d[0]*.005));sel.y=Math.max(0,Math.min(.97,sel.y+d[1]*.005));place()}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('del').click()}});
 document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;if(hist.length!==saved)return say('Prima salva il documento aperto.');$('open').onchange({target:{files:[f],value:''}})});
+document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;if(unsaved())return say('Prima salva il documento aperto.');$('open').onchange({target:{files:[f],value:''}})});
 const scan=pick('scan','Foto in PDF',async c=>{const d=await PDFLib.PDFDocument.create(),im=await d.embedJpg(c.toDataURL('image/jpeg',.85)),h=595*c.height/c.width;d.addPage([595,h]).drawImage(im,{x:0,y:0,width:595,height:h});await $('open').onchange({target:{files:[new File([await d.save()],'foto.pdf')],value:''}})});
 scan.style.marginBottom='10px';$('doc').before(scan);
 let writing=false;

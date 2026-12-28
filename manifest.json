@@ -1,1 +1,84 @@
-{"name": "Firma PDF", "short_name": "Firma PDF", "id": "/", "start_url": "/", "scope": "/", "display": "standalone", "lang": "it", "background_color": "#eef1f4", "theme_color": "#0b5c46", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
+{
+ "id": "/",
+ "name": "Firma PDF",
+ "short_name": "Firma PDF",
+ "description": "Apri, compila e firma documenti PDF. © 2026 Giuseppe Scolaro.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "any",
+ "lang": "it",
+ "dir": "ltr",
+ "background_color": "#eef1f4",
+ "theme_color": "#0b5c46",
+ "categories": [
+  "productivity",
+  "business",
+  "utilities"
+ ],
+ "prefer_related_applications": false,
+ "related_applications": [],
+ "launch_handler": {
+  "client_mode": "navigate-existing"
+ },
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "screen-mobile.png",
+   "sizes": "390x844",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Firma PDF sul telefono"
+  },
+  {
+   "src": "screen-wide.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Firma PDF sul computer"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Apri un documento",
+   "url": "/",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png",
+     "purpose": "any"
+    }
+   ]
+  }
+ ]
+}
